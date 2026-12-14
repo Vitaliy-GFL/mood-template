@@ -138,8 +138,6 @@ function filesWith(root, needle) {
 const FEEDS_FILES = ["src/hooks/useFeed.ts"];
 const PLAYLIST_FILES = [
   "src/hooks/usePlaylistMedia.ts",
-  "src/components/FadeImage.tsx",
-  "src/components/FadeImage.scss",
   "src/utils/resample.ts",
   "src/config/devMedia.ts",
 ];
@@ -182,11 +180,11 @@ test("all no, no token", { timeout: 180_000 }, async () => {
   for (const f of ["p2p.js", "p2p.d.ts", "analytics.js", "analytics.d.ts"]) assert.ok(!existsSync(join(root, "vendor/player-api", f)), f);
   for (const f of ["index.js", "index.d.ts"]) assert.doesNotMatch(read(root, join("vendor/player-api", f)), /\.\/(p2p|analytics)/, f);
   assert.doesNotMatch(read(root, "src/components/DebugModal.tsx") + read(root, "src/components/DebugModal.scss"), /p2p/i);
-  for (const needle of ["useFeed", "usePlaylistMedia", "FadeImage.tsx", "resample.ts", "devMedia", "VITE_FEEDS_BASE", "setup:", "P2PClient"]) {
+  for (const needle of ["useFeed", "usePlaylistMedia", "resample.ts", "devMedia", "VITE_FEEDS_BASE", "setup:", "P2PClient"]) {
     assert.deepEqual(filesWith(root, needle), [], needle);
   }
   // Nothing outside vendor/ (its types still describe the whole player) names what setup removed.
-  for (const needle of ["p2p", "P2P", "analytics", "Analytics", "FadeImage"]) {
+  for (const needle of ["p2p", "P2P", "analytics", "Analytics"]) {
     assert.deepEqual(filesWith(root, needle).filter((f) => !f.startsWith("vendor")), [], needle);
   }
   const claude = read(root, "CLAUDE.md");

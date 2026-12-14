@@ -16,8 +16,6 @@ const FEATURE_FILES = {
   feeds: ["src/hooks/useFeed.ts"],
   playlist: [
     "src/hooks/usePlaylistMedia.ts",
-    "src/components/FadeImage.tsx",
-    "src/components/FadeImage.scss",
     "src/utils/resample.ts",
     "src/config/devMedia.ts",
   ],

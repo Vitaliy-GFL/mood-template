@@ -40,7 +40,7 @@ const peers = p2p.getPeers(); // server mode only
 Thin layers over the wrappers, in this repo:
 
 <!-- setup:playlist -->
-- **`usePlaylistMedia(playlistId)`** (`src/hooks/usePlaylistMedia.ts`) — `{ [description]: url }` for the items of a playlist, keyed by the item's description, lowercased. Match by description, not name: Harmony appends a short hash to the name on upload. The URL is `../${contentPlayerFileName}` (media files sit one directory up from the template). The dev server has no playlists, so while the map is empty it returns `DEV_MEDIA` from `src/config/devMedia.ts`: put the files in `/dev-media` at the project root (outside `public/`, so they never reach the zip) and keep the map's values plain string literals, so the build drops them. A playlist picked in a `mediaReference` param comes as `number[]`; pass its first id:
+- **`usePlaylistMedia(playlistId)`** (`src/hooks/usePlaylistMedia.ts`) — `{ [description]: url }` for the items of a playlist, keyed by the item's description, lowercased. Match by description, not name: Harmony appends a short hash to the name on upload. The URL is `../${contentPlayerFileName}` (media files sit one directory up from the template). In the Harmony editor preview, where the player does not answer, the same map comes from `useHarmonyMedia` (the original files through the Harmony API), so the template needs no code of its own for the preview. The dev server has no playlists, so while the map is empty it returns `DEV_MEDIA` from `src/config/devMedia.ts`: put the files in `/dev-media` at the project root (outside `public/`, so they never reach the zip) and keep the map's values plain string literals, so the build drops them. A playlist picked in a `mediaReference` param comes as `number[]`; pass its first id:
 
   ```ts
   const playlistId = useTemplateStore((s) => s.getParam<number[]>("menu", "playlist")?.[0]);
@@ -52,6 +52,17 @@ Thin layers over the wrappers, in this repo:
   ```tsx
   const ids = useTemplateStore((s) => s.getParam<number[]>("media", "items"));
   const previewMedia = useHarmonyMedia(ids); // [] on a player: use the player zone or the playlist there
+  ```
+- **`<MediaPreview media={ids} rect={rect} imageSeconds={8} />`** (`src/components/MediaPreview.tsx`) — stands in for a player media zone in the editor preview: plays the media of a `mediaReference` param (`useHarmonyMedia`) in a loop, images cross-faded with `FadeImage` for `imageSeconds` each, videos muted to their end (`play()` by hand, no `autoplay`), one after another. Renders nothing on a player and on the dev server. `rect` is the zone in design px (`ZoneRect` from `src/utils/mediaZone.ts`), placed with `pxa`/`pxha`, so it must sit inside `AspectRatioContainer`: the editor preview is always landscape, and a zone sized to the screen (`100%` width) would not match a portrait template. On a player the same rect goes to the zone: `zonePercent(rect)` gives the percent `createCustomZone` takes.
+
+  ```tsx
+  const VIDEO_ZONE: ZoneRect = { left: 0, top: 0, width: 1080, height: 608 };
+  // after isStarted():
+  const z = zonePercent(VIDEO_ZONE);
+  createCustomZone("video", z.left, z.top, z.width, z.height);
+  openMediaInCustomZone(String(ids[0]), "video", true);
+  // in the JSX, inside AspectRatioContainer:
+  <MediaPreview media={ids} rect={VIDEO_ZONE} />
   ```
 - **`getPlayerParams(defaults, timeoutMs = 5000)`** (`src/utils/playerParams.ts`) — `getPlayerParameters` with a default per key: a missing (null/empty) key gets its default, and so does every key when the player does not answer in time (the editor preview and the dev server may never answer).
 

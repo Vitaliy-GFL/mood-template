@@ -94,10 +94,9 @@ src/
 │   ├── AspectRatioContainer.scss
 │   ├── DebugModal.tsx          # Draggable/resizable debug console overlay; on a player opens expanded at 80% (not over ErrorScreen); expanded, has "Exit to" Diagnostics/Settings buttons
 │   ├── DebugModal.scss
-<!-- setup:playlist -->
 │   ├── FadeImage.tsx           # Image that preloads a new src and cross-fades to it; keeps the old one on a load error
 │   ├── FadeImage.scss
-<!-- /setup:playlist -->
+│   ├── MediaPreview.tsx        # Editor preview of a player media zone: images cross-faded, videos to the end, in a loop
 │   ├── ErrorBoundary.tsx       # Catches render errors, reports them via Loader.error()
 │   └── ErrorScreen.tsx         # Error UI (init + render errors): message, browser, stack; keeps DebugModal visible
 ├── hooks/
@@ -106,7 +105,7 @@ src/
 │   ├── useFeed.ts              # Polls a JSON feed (VITE_FEEDS_BASE + path); keeps the last good data on errors
 <!-- /setup:feeds -->
 <!-- setup:playlist -->
-│   ├── usePlaylistMedia.ts     # Harmony playlist → { description: media URL }; DEV_MEDIA on the dev server
+│   ├── usePlaylistMedia.ts     # Harmony playlist → { description: media URL }; useHarmonyMedia in the editor preview, DEV_MEDIA on the dev server
 <!-- /setup:playlist -->
 │   └── useHarmonyMedia.ts      # Editor preview only: media ids → [{ id, name, description, kind, url }]
 ├── config/
@@ -120,6 +119,7 @@ src/
 │   ├── browser.ts              # BROWSER — engine version from the user agent ("Chrome 74.0.3729.136")
 │   ├── playerParams.ts         # getPlayerParams() — player (site) parameters with defaults and a timeout
 │   ├── px.ts                   # JS px-to-vw/vh helpers (viewport + aspect-relative)
+│   ├── mediaZone.ts            # ZoneRect (design px) + zonePercent() for createCustomZone
 <!-- setup:playlist -->
 │   ├── resample.ts             # resample() — sharp downscale of a big image into a small slot (canvas, 2× steps)
 <!-- /setup:playlist -->
@@ -130,6 +130,17 @@ src/
     ├── _reset.scss
     └── main.scss
 ```
+
+## Media in the Harmony editor preview
+
+The editor preview has no player: a player zone stays empty there and `getPlaylistItems` gets no answer. Every `mediaReference` param of a template must show its media in the preview too:
+
+<!-- setup:playlist -->
+- **Images matched by description** — `usePlaylistMedia` (it falls back to `useHarmonyMedia` in the preview by itself).
+<!-- /setup:playlist -->
+- **A media zone** — on a player `createCustomZone` + `openMediaInCustomZone`, in the preview `<MediaPreview>` (`<img>` cross-faded / `<video>`, in a loop) in the same place. Give the zone one rect in design px (`ZoneRect`) and derive both from it: `zonePercent(rect)` for the zone, `rect` for `MediaPreview` inside `AspectRatioContainer`. Never size the preview to the screen (`100%` width): the editor is always landscape, the template may not be.
+
+See `docs/player-api.md` (Template helpers).
 
 ## Template lifecycle
 
