@@ -1,6 +1,8 @@
 import { openDiagnosticsApp, openSettingsApp } from "@visualsolutions/player-api/apps";
 import { openDevTools } from "@visualsolutions/player-api/debug";
+// setup:p2p
 import { P2PClient } from "@visualsolutions/player-api/p2p";
+// /setup:p2p
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useConsoleCapture, type LogLevel } from "@/hooks/useConsoleCapture";
@@ -67,6 +69,7 @@ export default function DebugModal({ big = false }: { big?: boolean }) {
   const offset = useRef<Position>({ x: 0, y: 0 });
 
   const logsEndRef = useRef<HTMLDivElement>(null);
+  // setup:p2p
   const p2pRef = useRef<P2PClient | null>(null);
 
   const onP2PTest = useCallback(() => {
@@ -79,6 +82,7 @@ export default function DebugModal({ big = false }: { big?: boolean }) {
     }
     p2pRef.current.emit("debug-test", { ts: Date.now() });
   }, []);
+  // /setup:p2p
 
   useEffect(() => {
     if (!collapsed) {
@@ -179,9 +183,11 @@ export default function DebugModal({ big = false }: { big?: boolean }) {
                 {lvl.toUpperCase()} ({counts[lvl]})
               </button>
             ))}
+            {/* setup:p2p */}
             <button className="debug-modal__p2p-btn" onClick={onP2PTest} title="Send P2P loopback message">
               P2P
             </button>
+            {/* /setup:p2p */}
           </div>
 
           {/* Each opens a player app and closes playback, this template included. */}

@@ -1,0 +1,12 @@
+import type { StartMode, PlaybackActionType } from "./types";
+export declare function openMediaInZone(mediaId: string, zoneId: number, loop?: boolean, startMode?: StartMode): void;
+export declare function openMediaInCustomZone(mediaId: string, zoneName: string, loop?: boolean, startMode?: StartMode): void;
+export declare function stopPlaybackInZone(zoneId: number): void;
+export declare function stopPlaybackInCustomZone(zoneName: string): void;
+export declare function resumeLoopPlaybackInZone(zoneId: number): void;
+export declare function resumeLoopPlaybackInCustomZone(zoneName: string): void;
+export declare function clearPendingEventsInZone(zoneId: number): void;
+export declare function clearPendingEventsInCustomZone(zoneName: string): void;
+export declare function createCustomZone(zoneName: string, left: number, top: number, width: number, height: number, persistent?: boolean, behind?: boolean, loopingPlaylistItemId?: string): void;
+export declare function deleteCustomZone(zoneName: string): void;
+export declare function sendPlaybackActionCommand(streamId: number, type: PlaybackActionType): Promise<unknown>;

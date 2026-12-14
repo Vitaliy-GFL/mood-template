@@ -151,7 +151,7 @@ const ELEMENT_KINDS: Record<string, RequestRecord["kind"]> = {
 };
 
 // Element loads do not bubble, but the capture phase passes the window for elements in the
-// document (a detached `new Image()` is not seen: FadeImage logs its own preload failures).
+// document (a detached `new Image()` is not seen: code that preloads that way logs its own failures).
 function watchElements(): void {
   function onEvent(e: Event): void {
     const el = e.target as (HTMLElement & { currentSrc?: string; src?: string; href?: string }) | null;

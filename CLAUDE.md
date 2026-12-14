@@ -1,5 +1,11 @@
 # Harmony HTML Template — React + Vite
 
+<!-- setup:starter -->
+## Starter
+
+This is the **mood-template** starter. A new template: `npx degit Vitaliy-GFL/mood-template .`, then `npm run setup`: it asks for the name, the design size, the ClickUp ticket, the optional modules (feeds, playlist media, P2P) and whether there is a GitHub Packages token (without one, also Analytics: the vendored copy leaves out unused modules), sets the project up and removes itself. It also runs by itself before `npm run dev` / `npm run build` until the template is set up (skipped in the starter repo itself, told by its `origin` remote). The `setup:<name>` comments in the docs mark what setup removes or keeps.
+
+<!-- /setup:starter -->
 ## What is this
 
 An HTML template for the Mood Media Harmony platform. The template runs on media players (Android, SoC, Windows) inside an embedded browser. The player loads `index.html`, reads `mframe.json` for customization, and manages the template lifecycle via the `window.Loader` API.
@@ -9,7 +15,12 @@ An HTML template for the Mood Media Harmony platform. The template runs on media
 This file is the always-loaded overview. Read the relevant sub-doc on demand — don't load them all up front:
 
 - [`docs/mframe.md`](docs/mframe.md) — `mframe.json` config: structure, rules, parameter types & `typeOptions`, examples, multiline strings, how to add params/components, reading params in code. **Read when** editing `public/mframe.json` or wiring a Harmony parameter.
-- [`docs/player-api.md`](docs/player-api.md) — Player API wrappers (from `@visualsolutions/player-api`) and the `P2PClient` class. Also remote debug (`REMOTE_DEBUG`, template-logs-api) and the signed remote `eval` / `window.mvDebug`. **Read when** using Playback/Playlist/P2P/Analytics APIs, touching global callback registration, or looking at what runs on a device remotely.
+<!-- setup:p2p -->
+- [`docs/player-api.md`](docs/player-api.md) — Player API wrappers (from `@visualsolutions/player-api`) and the `P2PClient` class. Also remote debug (`REMOTE_DEBUG`, template-logs-api) and the signed remote `eval` / `window.mvDebug`. **Read when** using the Player API wrappers, touching global callback registration, or looking at what runs on a device remotely.
+<!-- /setup:p2p -->
+<!-- setup:!p2p -->
+- [`docs/player-api.md`](docs/player-api.md) — Player API wrappers (from `@visualsolutions/player-api`). Also remote debug (`REMOTE_DEBUG`, template-logs-api) and the signed remote `eval` / `window.mvDebug`. **Read when** using the Player API wrappers, touching global callback registration, or looking at what runs on a device remotely.
+<!-- /setup:!p2p -->
 - [`docs/styling.md`](docs/styling.md) — `AspectRatioContainer`, design dimensions, px-to-vw/vh helpers (Sass + JS), and layout rules. **Read when** writing any CSS/Sass or laying out content.
 
 ## Stack
@@ -18,8 +29,14 @@ This file is the always-loaded overview. Read the relevant sub-doc on demand —
 - `mtemplate-loader` — SDK for Player communication (available as `window.Loader`)
 - `mtemplate` — CLI to compile the template into a zip for uploading to Harmony
 - `@vitejs/plugin-legacy` — transpilation for chrome 89+ (older devices); ELO players need `chrome 74`, see Device constraints
+<!-- setup:token -->
 - `@visualsolutions/player-api` — Player API wrappers + Harmony types, consumed from **GitHub Packages** (replaces the old local `src/services/api/` and `src/types/harmony.d.ts`)
+<!-- /setup:token -->
+<!-- setup:!token -->
+- `@visualsolutions/player-api` — Player API wrappers + Harmony types, a copy of the package in `vendor/player-api` (see below)
+<!-- /setup:!token -->
 
+<!-- setup:token -->
 ## GitHub Packages auth (`@visualsolutions/player-api`)
 
 `@visualsolutions/player-api` lives in the private **VisualSolutions** GitHub Packages registry, not on public npm. The project `.npmrc` only maps the scope to that registry:
@@ -40,14 +57,25 @@ Authentication is per-developer and must **not** be committed. If `npm install` 
 4. Re-run `npm install`.
 
 The same token (with `read:packages`) works across every VisualSolutions-scoped package. To publish the package itself you instead need `write:packages` — that is done from the `player-api` repo, not here.
+<!-- /setup:token -->
+<!-- setup:!token -->
+## `@visualsolutions/player-api` from `vendor/`
+
+This project was set up without a GitHub Packages token, so the package is not installed from the registry: `vendor/player-api` is a copy of its `dist` files and `package.json` (flat: template repos ignore `**/dist`), and `@visualsolutions/player-api` is an alias to it in `vite.config.ts` (`resolve.alias`) and `tsconfig.app.json` (`paths`). Imports stay `@visualsolutions/player-api/<subpath>`. To update, copy the files of the new version's `dist` and its `package.json` into `vendor/player-api`, then in that `package.json` replace every `"./dist/` with `"./` (the copy is flat); leave out the modules this project dropped (their files and `export * from` lines in `index.js` / `index.d.ts`).
+<!-- /setup:!token -->
 
 ## Project structure
 
-Player API wrappers (`playback`, `playlist`, `p2p`, `analytics`, `player-params`, `debug`) and the Harmony types (`window.Loader` typings, `MframeComponent`, etc.) are **not** in this repo — they come from `@visualsolutions/player-api`, imported per-subpath, e.g. `import { P2PClient } from "@visualsolutions/player-api/p2p"`. Importing any subpath transitively registers the global `window.Loader`/`window.Player` typings.
+Player API wrappers and the Harmony types (`window.Loader` typings, `MframeComponent`, etc.) are **not** in `src/` — they come from `@visualsolutions/player-api` (see Stack), imported per-subpath, e.g. `import { getPlaylistItems } from "@visualsolutions/player-api/playlist"`. Importing any subpath transitively registers the global `window.Loader`/`window.Player` typings.
 
 ```txt
 main.html                       # Dev entry (dist/index.html after build) + inline crash reporter
+<!-- setup:feeds -->
 .env.development / .env.production # VITE_FEEDS_BASE (feeds host) and VITE_LOGS_BASE (template-logs-api)
+<!-- /setup:feeds -->
+<!-- setup:!feeds -->
+.env.development / .env.production # VITE_LOGS_BASE (template-logs-api)
+<!-- /setup:!feeds -->
 src/
 ├── main.tsx                    # React entry point
 ├── App.tsx                     # Main component with lifecycle initialization
@@ -66,25 +94,35 @@ src/
 │   ├── AspectRatioContainer.scss
 │   ├── DebugModal.tsx          # Draggable/resizable debug console overlay; on a player opens expanded at 80% (not over ErrorScreen); expanded, has "Exit to" Diagnostics/Settings buttons
 │   ├── DebugModal.scss
-│   ├── ErrorBoundary.tsx       # Catches render errors, reports them via Loader.error()
-│   ├── ErrorScreen.tsx         # Error UI (init + render errors): message, browser, stack; keeps DebugModal visible
+<!-- setup:playlist -->
 │   ├── FadeImage.tsx           # Image that preloads a new src and cross-fades to it; keeps the old one on a load error
-│   └── FadeImage.scss
+│   ├── FadeImage.scss
+<!-- /setup:playlist -->
+│   ├── ErrorBoundary.tsx       # Catches render errors, reports them via Loader.error()
+│   └── ErrorScreen.tsx         # Error UI (init + render errors): message, browser, stack; keeps DebugModal visible
 ├── hooks/
 │   ├── useConsoleCapture.ts    # Module-level console.log/warn/error + uncaught error capture (installed in main.tsx) + hook
+<!-- setup:feeds -->
 │   ├── useFeed.ts              # Polls a JSON feed (VITE_FEEDS_BASE + path); keeps the last good data on errors
-│   ├── useHarmonyMedia.ts      # Editor preview only: media ids → [{ id, name, description, kind, url }]
-│   └── usePlaylistMedia.ts     # Harmony playlist → { description: media URL }; DEV_MEDIA on the dev server
+<!-- /setup:feeds -->
+<!-- setup:playlist -->
+│   ├── usePlaylistMedia.ts     # Harmony playlist → { description: media URL }; DEV_MEDIA on the dev server
+<!-- /setup:playlist -->
+│   └── useHarmonyMedia.ts      # Editor preview only: media ids → [{ id, name, description, kind, url }]
 ├── config/
 │   ├── design.ts               # DESIGN_WIDTH / DESIGN_HEIGHT (single source for Sass + JS)
-│   ├── remoteEval.ts           # SIGNERS: public keys allowed to run remote eval; empty = off (edit = rebuild + republish)
-│   └── devMedia.ts             # Dev-only stand-in for playlists (files in /dev-media, never in the build)
+<!-- setup:playlist -->
+│   ├── devMedia.ts             # Dev-only stand-in for playlists (files in /dev-media, never in the build)
+<!-- /setup:playlist -->
+│   └── remoteEval.ts           # SIGNERS: public keys allowed to run remote eval; empty = off (edit = rebuild + republish)
 ├── utils/
 │   ├── jsonSafe.ts             # toJsonSafe() — values to JSON-safe form (cycles, DOM, functions)
 │   ├── browser.ts              # BROWSER — engine version from the user agent ("Chrome 74.0.3729.136")
 │   ├── playerParams.ts         # getPlayerParams() — player (site) parameters with defaults and a timeout
 │   ├── px.ts                   # JS px-to-vw/vh helpers (viewport + aspect-relative)
+<!-- setup:playlist -->
 │   ├── resample.ts             # resample() — sharp downscale of a big image into a small slot (canvas, 2× steps)
+<!-- /setup:playlist -->
 │   └── text.ts                 # withLineBreaks() — literal "\n" from mframe → newline (render with .pre-line)
 └── styles/
     ├── _functions.scss         # Sass px-to-vw/vh helpers (viewport + aspect-relative)

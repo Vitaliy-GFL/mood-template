@@ -3,8 +3,10 @@
 declare const __APP_VERSION__: string;
 
 interface ImportMetaEnv {
+  // setup:feeds
   // Feeds API host, from .env.development / .env.production.
   readonly VITE_FEEDS_BASE: string | undefined;
+  // /setup:feeds
   // template-logs-api base (remote debug), from .env.development / .env.production.
   readonly VITE_LOGS_BASE: string | undefined;
 }

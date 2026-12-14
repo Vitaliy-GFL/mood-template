@@ -70,7 +70,7 @@ export default defineConfig({
     },
   },
   // Keep function/class .name intact across transform and minification.
-  // The Android player looks up the playlist and P2P callbacks of @visualsolutions/player-api
+  // The Android player looks up the global callbacks of @visualsolutions/player-api
   // by function name (see docs/player-api.md).
   build: {
     sourcemap: true,
