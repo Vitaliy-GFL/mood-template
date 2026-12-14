@@ -145,7 +145,7 @@ const SETUP_FILES = ["scripts/setup.mjs", "scripts/setup.test.mjs", "scripts/ven
 
 test("all yes, token", { timeout: 180_000 }, async () => {
   const root = makeCopy();
-  const { code } = await run(root, ["demo-a", "1080x1920", "MM0VIS-1", "т", "т", "т", "т"]);
+  const { code } = await run(root, ["demo-a", "1080x1920", "MM0VIS-1", "y", "y", "y", "y"]);
   assert.equal(code, 0);
   const p = pkg(root);
   assert.equal(p.name, "demo-a");
@@ -167,7 +167,7 @@ test("all yes, token", { timeout: 180_000 }, async () => {
 
 test("all no, no token", { timeout: 180_000 }, async () => {
   const root = makeCopy({ withPackage: false });
-  const { code } = await run(root, ["demo-b", "", "", "н", "н", "н", "н", "н"]);
+  const { code } = await run(root, ["demo-b", "", "", "n", "n", "n", "n", "n"]);
   assert.equal(code, 0);
   const p = pkg(root);
   assert.equal(p.dependencies["@visualsolutions/player-api"], undefined);
@@ -200,16 +200,16 @@ test("all no, no token", { timeout: 180_000 }, async () => {
 
 test("invalid answers are asked again", async () => {
   const root = makeCopy();
-  const { code, out } = await run(root, ["Bad Name", "demo-c", "abc", "", "", "х", "т", "т", "т", "т"]);
+  const { code, out } = await run(root, ["Bad Name", "demo-c", "abc", "", "", "maybe", "y", "y", "y", "y"]);
   assert.equal(code, 0, out);
   assert.equal(pkg(root).name, "demo-c");
   assert.match(read(root, "src/config/design.ts"), /DESIGN_WIDTH = 1920;/);
-  assert.equal(out.match(/Назва/g)?.length, 2);
+  assert.equal(out.match(/Template name/g)?.length, 2);
 });
 
 test("no token, P2P and Analytics kept in vendor", async () => {
   const root = makeCopy({ withPackage: false });
-  const { code } = await run(root, ["demo-k", "", "", "н", "н", "т", "н", "т"]);
+  const { code } = await run(root, ["demo-k", "", "", "n", "n", "y", "n", "y"]);
   assert.equal(code, 0);
   for (const f of ["p2p.js", "analytics.js"]) assert.ok(existsSync(join(root, "vendor/player-api", f)), f);
   assert.match(read(root, "vendor/player-api/index.js"), /\.\/p2p[\s\S]*\.\/analytics/);
@@ -233,7 +233,7 @@ test("a failing step changes nothing", async () => {
   const root = makeCopy();
   writeFileSync(join(root, "tsconfig.app.json"), "// a comment JSON.parse rejects\n" + read(root, "tsconfig.app.json"));
   const before = ["package.json", "CLAUDE.md", "vite.config.ts", ".npmrc"].map((f) => read(root, f));
-  await assert.rejects(run(root, ["demo-i", "", "", "н", "н", "н", "н", "н"]));
+  await assert.rejects(run(root, ["demo-i", "", "", "n", "n", "n", "n", "n"]));
   assert.deepEqual(["package.json", "CLAUDE.md", "vite.config.ts", ".npmrc"].map((f) => read(root, f)), before);
   for (const f of [...FEEDS_FILES, ...PLAYLIST_FILES, ...SETUP_FILES]) assert.ok(existsSync(join(root, f)), f);
 });
@@ -246,7 +246,7 @@ test("a failing write changes nothing", async () => {
   chmodSync(join(dir, "package.json"), 0o444);
   chmodSync(dir, 0o555);
   try {
-    await assert.rejects(run(root, ["demo-j", "1280x720", "", "н", "н", "н", "н", "н"]));
+    await assert.rejects(run(root, ["demo-j", "1280x720", "", "n", "n", "n", "n", "n"]));
   } finally {
     chmodSync(dir, 0o755);
     chmodSync(join(dir, "package.json"), 0o644);
@@ -271,7 +271,7 @@ test("an already configured project is left alone", async () => {
   writeFileSync(join(root, "package.json"), JSON.stringify(p, null, 2) + "\n");
   const { code, out } = await run(root, []);
   assert.equal(code, 0);
-  assert.match(out, /уже налаштований/);
+  assert.match(out, /already set up/);
   assert.ok(existsSync(join(root, "src/hooks/useFeed.ts")));
 });
 
@@ -329,5 +329,5 @@ test("runs when started as a script", () => {
   p.name = "demo-j";
   writeFileSync(join(root, "package.json"), JSON.stringify(p, null, 2) + "\n");
   const out = execFileSync(process.execPath, [join(root, "scripts/setup.mjs")], { cwd: root, input: "", encoding: "utf8" });
-  assert.match(out, /уже налаштований/);
+  assert.match(out, /already set up/);
 });

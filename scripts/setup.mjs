@@ -203,7 +203,7 @@ function makeAsker(input, output) {
       if (done) return undefined;
       const result = parse(value);
       if (result !== null) return result;
-      output.write("Не підходить, ще раз.\n");
+      output.write("Not valid, try again.\n");
     }
   }
   return { ask, close: () => rl.close() };
@@ -212,8 +212,8 @@ function makeAsker(input, output) {
 const yesNo = (fallback) => (input) => {
   const a = input.trim().toLowerCase();
   if (!a) return fallback;
-  if (["т", "так", "y", "yes"].includes(a)) return true;
-  if (["н", "ні", "n", "no"].includes(a)) return false;
+  if (["y", "yes"].includes(a)) return true;
+  if (["n", "no"].includes(a)) return false;
   return null;
 };
 
@@ -221,46 +221,46 @@ export async function main(argv, { input, output, root, npmrcPath }) {
   const ifNeeded = argv.includes("--if-needed");
   const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
   if (pkg.name !== STARTER_NAME) {
-    if (!ifNeeded) output.write(`Проєкт уже налаштований (${pkg.name}).\n`);
+    if (!ifNeeded) output.write(`The project is already set up (${pkg.name}).\n`);
     return 0;
   }
   if (ifNeeded && isStarterRepo(root)) return 0;
   if (ifNeeded && !input.isTTY) {
-    output.write("Проєкт не налаштований: запусти npm run setup.\n");
+    output.write("The project is not set up: run npm run setup.\n");
     return 1;
   }
 
   const tokenDefault = hasGithubToken(npmrcPath);
   const { ask, close } = makeAsker(input, output);
   try {
-    const name = await ask("Назва темплейта (kebab-case): ", parseName);
+    const name = await ask("Template name (kebab-case): ", parseName);
     if (name === undefined) return aborted(output);
-    const size = await ask(`Розмір [${DEFAULT_SIZE.width}x${DEFAULT_SIZE.height}]: `, parseSize);
+    const size = await ask(`Design size [${DEFAULT_SIZE.width}x${DEFAULT_SIZE.height}]: `, parseSize);
     if (size === undefined) return aborted(output);
-    const ticket = await ask("Тікет ClickUp [пропустити]: ", (s) => s.trim());
+    const ticket = await ask("ClickUp ticket [skip]: ", (s) => s.trim());
     if (ticket === undefined) return aborted(output);
-    const feeds = await ask("Фіди потрібні? (т/н) [т]: ", yesNo(true));
+    const feeds = await ask("Feeds? (y/n) [y]: ", yesNo(true));
     if (feeds === undefined) return aborted(output);
-    const playlist = await ask("Медіа з плейліста потрібні? (т/н) [т]: ", yesNo(true));
+    const playlist = await ask("Playlist media? (y/n) [y]: ", yesNo(true));
     if (playlist === undefined) return aborted(output);
-    const p2p = await ask("P2P потрібен? (т/н) [н]: ", yesNo(false));
+    const p2p = await ask("P2P? (y/n) [n]: ", yesNo(false));
     if (p2p === undefined) return aborted(output);
-    const token = await ask(`Є токен GitHub Packages? (т/н) [${tokenDefault ? "т" : "н"}]: `, yesNo(tokenDefault));
+    const token = await ask(`GitHub Packages token? (y/n) [${tokenDefault ? "y" : "n"}]: `, yesNo(tokenDefault));
     if (token === undefined) return aborted(output);
     // Only the vendored copy can leave analytics out; the registry package is used as is.
-    const analytics = token ? true : await ask("Analytics потрібна? (т/н) [н]: ", yesNo(false));
+    const analytics = token ? true : await ask("Analytics? (y/n) [n]: ", yesNo(false));
     if (analytics === undefined) return aborted(output);
 
     applySetup(root, { name, ...size, ticket, feeds, playlist, p2p, token, analytics });
   } finally {
     close();
   }
-  output.write("Готово. Запусти npm install, щоб оновити package-lock.json.\n");
+  output.write("Done. Run npm install to update package-lock.json.\n");
   return 0;
 }
 
 function aborted(output) {
-  output.write("\nПерервано, нічого не змінено.\n");
+  output.write("\nAborted, nothing changed.\n");
   return 1;
 }
 
